@@ -828,7 +828,7 @@ function route(){
 }
 
 nav();grid();drawCart();route();
-if(D.teste){const b=document.createElement('div');b.textContent='MODO DE TESTE · as solicitações vão para a pasta 03 TESTES e o e-mail só para o administrador';b.style.cssText='background:#d6a531;color:#2a1f00;font:700 12px Inter,sans-serif;text-align:center;padding:6px';document.body.prepend(b)}
+if(D.teste){const b=document.createElement('div');b.textContent='MODO DE TESTE · as solicitações vão para a pasta 03 TESTES e o e-mail vai para o vendedor com cópia ao gestor';b.style.cssText='background:#d6a531;color:#2a1f00;font:700 12px Inter,sans-serif;text-align:center;padding:6px';document.body.prepend(b)}
 if(!LOC.painel){try{const k='hgv_'+vend().c;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');google.script.run.registrarVisita(vend().c)}}catch(e){google.script.run.registrarVisita(vend().c)}}
 }
 fetch('https://api.ipify.org?format=json').then(r=>r.json()).then(j=>IP=j.ip).catch(()=>{});
