@@ -396,7 +396,7 @@ footer b{color:#fff}
 .aero3d[hidden]{display:none}
 .aero3d model-viewer{width:100%;height:min(62vw,470px);--poster-color:transparent;background:transparent}
 .aero3d .apt{position:relative;left:auto;top:auto;transform:none}
-.aero3d .apt[data-visible] {opacity:1}.aero3d .apt:not([data-visible]){opacity:.25}
+.aero3d .apt{opacity:1}
 .a3hint{position:absolute;left:12px;bottom:10px;font:600 12px Inter,sans-serif;color:#c9cfeb;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px;pointer-events:none}
 .a3note{font-size:12px;color:#aab0d6;margin:8px 2px 0}
 .aerolist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -921,7 +921,7 @@ nav();grid();drawCart();route();
   let mvOk=false;
   const abre3d=()=>{
     if(!mvOk){mvOk=true;const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';document.head.appendChild(sc);
-      $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/CesiumGS/cesium@main/Apps/SampleData/models/CesiumAir/Cesium_Air.glb" alt="Aeronave em 3D para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg" camera-orbit="35deg 72deg auto" shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none" disable-zoom>'+
+      $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/CesiumGS/cesium@main/Apps/SampleData/models/CesiumAir/Cesium_Air.glb" alt="Aeronave em 3D para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg" camera-orbit="55deg 72deg auto" field-of-view="24deg" min-field-of-view="24deg" max-field-of-view="24deg" shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none" disable-zoom>'+
         AP.map((a,i)=>`<button type="button" class="apt" slot="hotspot-${i+1}" data-position="${P3[i].slice(0,3).join(' ')}" data-normal="${P3[i].slice(3).join(' ')}" data-ai="${i}" data-fam="${a.fam}" aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('')+
         '</model-viewer><span class="a3hint">Arraste para girar 360°</span>';
       $('#aero3d').insertAdjacentHTML('afterend','<p class="a3note" id="a3note" hidden>Demonstração com um modelo de avião de uso livre. Com as fotos do hangar da CDS, este espaço passa a girar a foto real da aeronave.</p>');}
