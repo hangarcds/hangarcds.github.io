@@ -372,6 +372,20 @@ footer b{color:#fff}
 .bn.hs h2{font-size:clamp(22px,2.9vw,40px)}
 .bn.hs h2 .ano{color:var(--gold)}
 #nome,#razao{text-transform:uppercase}
+/* painel: consultor selecionado em destaque dourado (igual ao relatório comercial) */
+#fVend.sel{border:2px solid #C9A24A;background:#fff6dc;color:#1b1b38;font-weight:800;box-shadow:0 0 0 3px rgba(201,162,74,.25)}
+.selband{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px;padding:10px 14px;background:linear-gradient(90deg,#C9A24A,#d9b766);color:#1b1b38;border-radius:12px;font-size:14px;box-shadow:0 2px 8px rgba(201,162,74,.35)}
+.selband[hidden]{display:none}
+.selband b{font-weight:900;font-size:15px}
+.selband .tag{font:900 10.5px Inter,sans-serif;letter-spacing:.12em;background:#1b1b38;color:#C9A24A;border-radius:4px;padding:3px 7px}
+.selband button{margin-left:auto;border:1.5px solid #1b1b38;background:transparent;color:#1b1b38;border-radius:999px;padding:7px 14px;font:800 11.5px Inter,sans-serif;letter-spacing:.04em;cursor:pointer;min-height:34px}
+.selband button:hover{background:#1b1b38;color:#C9A24A}
+.phint{margin:6px 0 4px;padding:10px 14px;background:#eef2ff;border:1px solid #c9d3f5;border-radius:12px;color:#1b1b38;font-size:14px;line-height:1.9}
+.phint[hidden]{display:none}
+.phint button{margin-left:8px;border:1.5px solid #26264A;background:#fff;color:#26264A;border-radius:999px;padding:5px 12px;font:800 11.5px Inter,sans-serif;cursor:pointer;min-height:32px}
+#tRank tr[data-c]{cursor:pointer}#tRank tr[data-c]:hover td{background:#f6f6fb}
+#tRank tr.selrow td{background:#fff6dc!important}#tRank tr.selrow td:first-child{box-shadow:inset 4px 0 0 #C9A24A}
+@media(max-width:600px){.filters{gap:8px}.filters>.seg,.filters>select{width:100%;max-width:none}.filters .seg button{flex:1;padding:0 4px}.selband button{margin-left:0;width:100%}.phero h1{font-size:16px}.role{width:100%}.role button{flex:1}.pvis{width:100%}}
 .bn.hs .hsin{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 .hsmap{position:relative;margin:0;justify-self:center;width:100%;max-width:430px;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,74,.35);border-radius:18px;padding:14px 14px 10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .hsmap .hsseal{position:absolute;top:-34px;right:-40px;width:46%;max-width:none;border-radius:50%;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
@@ -505,13 +519,15 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 </div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="filters">
-      <div class="seg" id="fPer" role="group" aria-label="Período"><button type="button" data-per="7">7 dias</button><button type="button" data-per="30" class="on">30 dias</button><button type="button" data-per="60">60 dias</button></div>
+      <div class="seg" id="fPer" role="group" aria-label="Período"><button type="button" data-per="7">7 dias</button><button type="button" data-per="30" class="on">30 dias</button><button type="button" data-per="90">90 dias</button><button type="button" data-per="0">Tudo</button></div>
       <select id="fVend" aria-label="Consultor"></select>
       <select id="fFam" aria-label="Família"></select>
       <div class="seg" id="fHor" role="group" aria-label="Horário"><button type="button" data-hor="all" class="on">Todos</button><button type="button" data-hor="fora">Fora do horário</button><button type="button" data-hor="dentro">No horário</button></div>
       <select id="fSt" aria-label="Status"></select>
     </div>
     <p class="note" id="roleNote" style="margin:0 0 6px"></p>
+    <div class="selband" id="selband" hidden><span class="tag">CONSULTOR SELECIONADO</span><b id="selnome"></b><span id="selcod"></span><button type="button" id="selback">VOLTAR PARA DIRETORIA</button></div>
+    <div class="phint" id="phint" hidden></div>
     <div class="kpis" id="kpis"></div>
     <div class="pgrid">
       <div class="box"><div class="bh"><h3>Solicitações por dia</h3><span class="legend"><i style="background:var(--sky)"></i>dia útil <i style="background:var(--gold)"></i>fim de semana ou feriado</span></div><div class="days" id="days"></div><div class="dlab" id="dlab"></div></div>
@@ -763,10 +779,12 @@ const TODAY=new Date();TODAY.setHours(23,59,0,0);
 const W=[999999,999999,999999,45,45,45,34,34,35,36,31,1,2,54,56,62,63,67];
 const famW=['r4','r4','r4','r4','r2','r2','ger','ger','ger','bat','bat','lub','lub','mot','pn'];
 let EX=[],PD=null,VIS=[];
+const cod3=c=>{const t=String(c??'');return /^\d+$/.test(t)&&t.length<3?t.padStart(3,'0'):t};
+const UP=t=>String(t||'').toLocaleUpperCase('pt-BR');
 let PF={per:30,vend:'all',fam:'all',hor:'all',st:'all',role:'gestor'};
 const fam2=id=>id==='livre'?'Fora do catálogo':famName(id);
 function filtered(){
-  const lim=new Date();lim.setDate(lim.getDate()-PF.per);
+  const lim=PF.per?new Date(Date.now()-PF.per*864e5):new Date(0);
   return [...orders,...EX].filter(o=>o.d>=lim&&(PF.vend==='all'||String(o.vc)===PF.vend)&&(PF.fam==='all'||o.itens.some(i=>i.g===PF.fam))&&(PF.hor==='all'||(PF.hor==='fora')===o.fora)&&(PF.st==='all'||o.st===PF.st));
 }
 const bars=(obj,el)=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));$(el).innerHTML=e.length?e.map(([k,v])=>`<div class="rowbar"><span>${esc(k)}</span><div style="width:${v/mx*100}%;${k==='Fora do catálogo'?'background:var(--gold)':''}"></div><b>${v}</b></div>`).join(''):'<p class="note">Sem dados no filtro.</p>'};
@@ -774,51 +792,59 @@ const stCls=s=>s==='Fechada'?'st f':s==='Perdida'?'st p':'st';
 function painel(){
   if(!PD){$('#kpis').innerHTML='<p class="note">Carregando os pedidos…</p>';google.script.run.withSuccessHandler(d=>{PD=d;EX=d.pedidos.map(o=>({...o,d:new Date(o.d)})).sort((a,b)=>b.d-a.d);VIS=d.visitas.map(x=>({d:new Date(x.d),vc:x.vc}));PF.role=d.perfil;if(d.perfil==='vend'){PF.vend=d.vc;document.querySelector('.role').style.display='none'}painel()}).withFailureHandler(x=>{$('#painel .wrap').innerHTML='<div class="box" style="margin-top:20px"><h3>Acesso restrito</h3><p class="note">'+esc(x&&x.message||x)+'</p></div>'}).getPainel(LOC.k);return}
   if(!$('#fVend').options.length){
-    $('#fVend').innerHTML='<option value="all">Todos os consultores</option>'+VEND.map(v=>`<option value="${v.c}">${esc(v.n)}</option>`).join('');
+    $('#fVend').innerHTML='<option value="all">Todos os consultores</option>'+VEND.filter(v=>+v.c!==999999).concat(VEND.filter(v=>+v.c===999999)).map(v=>`<option value="${v.c}">${esc(cod3(v.c))} · ${esc(UP(v.n))}</option>`).join('');
     $('#fFam').innerHTML='<option value="all">Todas as famílias</option>'+FAM.map(f=>`<option value="${f.id}">${esc(f.n)}</option>`).join('')+'<option value="livre">Fora do catálogo</option>';
     $('#fSt').innerHTML='<option value="all">Todos os status</option>'+STS.map(s=>`<option>${s}</option>`).join('');
   }
   const vend=PF.role==='vend';
-  if(vend&&PD.perfil==='gestor'&&PF.vend==='all')PF.vend=String(VEND[1]?VEND[1].c:'all');
-  $('#fVend').value=PF.vend;$('#fVend').disabled=vend;
+  if(vend&&PD.perfil==='gestor'&&PF.vend==='all'){const f=VEND.find(v=>+v.c!==999999)||VEND[0];PF.vend=f?String(f.c):'all'}
+  $('#fVend').value=PF.vend;$('#fVend').disabled=PD.perfil==='vend';
+  const selOn=vend&&PF.vend!=='all',selN=selOn?UP((VEND.find(v=>String(v.c)===String(PF.vend))||{n:'Cód. '+PF.vend}).n):'';
+  $('#fVend').classList.toggle('sel',selOn);$('#selband').hidden=!selOn;if(selOn){$('#selnome').textContent=selN;$('#selcod').textContent='código '+cod3(PF.vend);$('#selback').style.display=PD.perfil==='gestor'?'':'none'}
   $('#puser').textContent='Usuário: '+PD.usuario+' · '+(PD.perfil==='gestor'?'Diretoria / Gestão':'Consultor')+(PD.teste?' · MODO DE TESTE':'');
   $('#roleNote').innerHTML=(PD.perfil==='vend'?'Você vê só as suas solicitações.':vend?'Simulando a visão de um vendedor: escolha o consultor no filtro.':'Visão do gestor: todos os consultores.')+(PD.planilha?' · <a href="'+esc(PD.planilha)+'" target="_blank">Abrir planilha de pedidos</a> (status e 1º contato são atualizados lá)':'');
   $('#boxLinks').style.display=vend?'none':'';
-  $('#pTitle').innerHTML='Solicitações da Vitrine · últimos '+PF.per+' dias · <span>'+(vend?'consultor':'por consultor')+'</span>';$('#pSub').innerHTML='Atualizado em <b>'+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</b> · fonte: pedidos e visitas da vitrine Hangar CDS · consultores internos do cadastro SA3';$('#pVisNote').textContent=vend?'Visão de um consultor':'Todos os consultores internos';
+  $('#pTitle').innerHTML='Solicitações da Vitrine · '+(PF.per?'últimos '+PF.per+' dias':'todo o período')+' · <span>'+(selOn?esc(selN):'por consultor')+'</span>';$('#pSub').innerHTML='Atualizado em <b>'+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</b> · fonte: pedidos e visitas da vitrine Hangar CDS · consultores internos do cadastro SA3';$('#pVisNote').innerHTML=selOn?'Consultor: <b style="color:#fff">'+esc(selN)+'</b>':'Todos os consultores internos';
   document.querySelectorAll('[data-per]').forEach(b=>b.classList.toggle('on',+b.dataset.per===PF.per));
   document.querySelectorAll('[data-hor]').forEach(b=>b.classList.toggle('on',b.dataset.hor===PF.hor));
   document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('on',b.dataset.role===PF.role));
-  const L=filtered(),n=L.length,itens=L.reduce((a,o)=>a+o.itens.length,0),fo=L.filter(o=>o.fora).length,liv=L.flatMap(o=>o.itens.filter(i=>i.livre).map(i=>({...i,o})));
+  const L=filtered();
+  if(!L.length&&PF.hor!=='all'){const h0=PF.hor;PF.hor='all';const tot=filtered().length;PF.hor=h0;$('#phint').hidden=!tot;if(tot)$('#phint').innerHTML='Nenhuma solicitação <b>'+(h0==='fora'?'fora do horário':'no horário')+'</b> neste período. Há <b>'+tot+'</b> '+(h0==='fora'?'no horário':'fora do horário (noite, fim de semana ou feriado)')+'. <button type="button" id="phall">VER TODAS</button>'}else $('#phint').hidden=true;
+  const n=L.length,itens=L.reduce((a,o)=>a+o.itens.length,0),fo=L.filter(o=>o.fora).length,liv=L.flatMap(o=>o.itens.filter(i=>i.livre).map(i=>({...i,o})));
   const dec=L.filter(o=>o.st==='Fechada'||o.st==='Perdida'),fe=L.filter(o=>o.st==='Fechada').length;
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   $('#kpis').innerHTML=[['',n,'solicitações','no período'],['s',itens,'itens solicitados',(n?(itens/n).toFixed(1).replace('.',','):0)+' por solicitação'],['g',pc(fo,n),'fora do horário','chegaram à noite ou no fim de semana'],['g',liv.length,'itens fora do catálogo','demanda sem cadastro'],['s',pc(fe,dec.length),'taxa de fechamento','das já decididas']].map(([c,b,t,s])=>`<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(t)}</span><small>${esc(s)}</small></div>`).join('');
-  const days=[];for(let i=PF.per-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
+  const nd=PF.per||Math.min(90,Math.max(7,Math.ceil((Date.now()-Math.min(Date.now(),...EX.map(o=>+o.d)))/864e5)+1));
+  const days=[];for(let i=nd-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push(d)}
   const cnt=days.map(d=>L.filter(o=>o.d.toDateString()===d.toDateString()).length);const mx=Math.max(1,...cnt);
   $('#days').innerHTML=days.map((d,i)=>`<div class="${!util(d)?'we':''}" style="height:${cnt[i]/mx*100}%" title="${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${cnt[i]} solicitações"></div>`).join('');
   const lab=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
   $('#dlab').innerHTML=`<span>${lab(days[0])}</span><span>${lab(days[Math.floor(days.length/2)])}</span><span>hoje</span>`;
   const fun=[['Recebidas',n],['Em cotação ou além',L.filter(o=>o.st!=='Recebida').length],['Proposta enviada',L.filter(o=>['Proposta enviada','Fechada','Perdida'].includes(o.st)).length],['Fechadas',fe],['Perdidas',L.filter(o=>o.st==='Perdida').length]];
   $('#funil').innerHTML=fun.map(([k,v])=>`<div class="fun"><span>${k}</span><div style="width:${n?Math.max(2,v/n*100):0}%"></div><b>${v}</b></div>`).join('');
-  const lim=new Date();lim.setDate(lim.getDate()-PF.per);
+  const lim=PF.per?new Date(Date.now()-PF.per*864e5):new Date(0);
   const VISp=VIS.filter(x=>x.d>=lim&&(PF.vend==='all'||x.vc===PF.vend));
   const rk={};const R=c=>rk[c]||(rk[c]={n:0,fo:0,h:0,hn:0,fe:0,dec:0,vis:0});
   L.forEach(o=>{const r=R(String(o.vc));r.n++;if(o.fora)r.fo++;if(o.h1!=null){r.h+=o.h1;r.hn++}if(o.st==='Fechada')r.fe++;if(o.st==='Fechada'||o.st==='Perdida')r.dec++});
   VISp.forEach(x=>R(String(x.vc)).vis++);
-  const vn=c=>(VEND.find(v=>String(v.c)===c)||{n:'Cód. '+c}).n;
-  $('#tRank').innerHTML='<thead><tr><th>Consultor (link)</th><th class="n">Visitas</th><th class="n">Solic.</th><th class="n">Conversão</th><th class="n">Fora do horário</th><th class="n">1º contato</th><th class="n">Fechamento</th></tr></thead><tbody>'+(Object.entries(rk).sort((a,b)=>b[1].n-a[1].n||b[1].vis-a[1].vis).map(([c,r])=>`<tr><td>${esc(vn(c))}</td><td class="n">${r.vis}</td><td class="n">${r.n}</td><td class="n">${pc(r.n,r.vis)}</td><td class="n">${pc(r.fo,r.n)}</td><td class="n">${r.hn?Math.round(r.h/r.hn)+' h':'—'}</td><td class="n">${pc(r.fe,r.dec)}</td></tr>`).join('')||'<tr><td colspan="7" class="note">Sem dados no filtro.</td></tr>')+'</tbody>';
+  const vn=c=>UP((VEND.find(v=>String(v.c)===c)||{n:'Cód. '+c}).n);
+  $('#tRank').innerHTML='<thead><tr><th>Consultor (link)</th><th class="n">Cód.</th><th class="n">Visitas</th><th class="n">Solic.</th><th class="n">Conversão</th><th class="n">Fora do horário</th><th class="n">1º contato</th><th class="n">Fechamento</th></tr></thead><tbody>'+(Object.entries(rk).sort((a,b)=>b[1].n-a[1].n||b[1].vis-a[1].vis).map(([c,r])=>`<tr data-c="${esc(c)}" class="${selOn&&String(PF.vend)===c?'selrow':''}"><td><b>${esc(vn(c))}</b></td><td class="n">${esc(cod3(c))}</td><td class="n">${r.vis}</td><td class="n">${r.n}</td><td class="n">${pc(r.n,r.vis)}</td><td class="n">${pc(r.fo,r.n)}</td><td class="n">${r.hn?Math.round(r.h/r.hn)+' h':'—'}</td><td class="n">${pc(r.fe,r.dec)}</td></tr>`).join('')||'<tr><td colspan="8" class="note">Sem dados no filtro.</td></tr>')+'</tbody>';
   const pf={};L.forEach(o=>o.itens.forEach(i=>{const f=fam2(i.g);pf[f]=(pf[f]||0)+1}));bars(pf,'#porFam');
   const ag={};liv.forEach(i=>{const k=i.n+'|'+(i.s||'');const a=ag[k]||(ag[k]={n:i.n,s:i.s,q:0,c:0,ufs:new Set()});a.q+=i.q;a.c++;a.ufs.add(i.o.cid.split('/')[1])});
   const A=Object.values(ag).sort((a,b)=>b.c-a.c);
   $('#fora').innerHTML=A.length?`<table class="stack"><thead><tr><th>Item pedido</th><th>P/N</th><th class="n">Vezes</th><th class="n">Qtd total</th><th>UFs</th><th>Ação</th></tr></thead><tbody>${A.map(a=>`<tr><td>${esc(a.n)}</td><td>${esc(a.s||'—')}</td><td class="n">${a.c}</td><td class="n">${a.q}</td><td>${esc([...a.ufs].join(', '))}</td><td><a href="https://www.google.com/search?q=${encodeURIComponent((a.s||'')+' '+a.n+' aviation')}" target="_blank" rel="noopener">Pesquisar na internet</a></td></tr>`).join('')}</tbody></table>`:'<p class="note">Nenhum no filtro.</p>';
-  $('#tPed').innerHTML='<thead><tr><th>Protocolo</th><th>Recebido</th><th>Cliente</th><th>Consultor</th><th>Itens</th><th>Status</th></tr></thead><tbody>'+(L.slice(0,25).map(o=>`<tr><td>${o.pdf?`<a href="${esc(o.pdf)}" target="_blank">${esc(o.proto)}</a>`:esc(o.proto)}</td><td>${esc(fmt(o.d))}${o.fora?'<br><span class="pill">fora do horário</span>':''}</td><td>${esc(o.emp||o.cli)}<br><span class="note">${esc(o.cid)}</span></td><td>${esc(o.v)}</td><td>${o.itens.map(i=>esc(i.q+'× '+i.n)).join('<br>')}</td><td><span class="${stCls(o.st)}">${esc(o.st)}</span>${o.urg.startsWith('Urgente')?' <span class="pill">AOG</span>':''}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Sem dados no filtro.</td></tr>')+'</tbody>';
+  $('#tPed').innerHTML='<thead><tr><th>Protocolo</th><th>Recebido</th><th>Cliente</th><th>Consultor</th><th>Itens</th><th>Status</th></tr></thead><tbody>'+(L.slice(0,25).map(o=>`<tr><td>${o.pdf?`<a href="${esc(o.pdf)}" target="_blank">${esc(o.proto)}</a>`:esc(o.proto)}</td><td>${esc(fmt(o.d))}${o.fora?'<br><span class="pill">fora do horário</span>':''}</td><td>${esc(o.emp||o.cli)}<br><span class="note">${esc(o.cid)}</span></td><td>${esc(UP(o.v))}</td><td>${o.itens.map(i=>esc(i.q+'× '+i.n)).join('<br>')}</td><td><span class="${stCls(o.st)}">${esc(o.st)}</span>${o.urg.startsWith('Urgente')?' <span class="pill">AOG</span>':''}</td></tr>`).join('')||'<tr><td colspan="6" class="note">Sem dados no filtro.</td></tr>')+'</tbody>';
   const base=APPURL;
-  $('#tLinks').innerHTML='<thead><tr><th>Cód. SA3</th><th>Consultor</th><th>Link</th><th>Ações</th></tr></thead><tbody>'+VEND.map(v=>{const u=base+(base.indexOf('script.google')>=0?'?v=':'')+v.c;return `<tr><td>${v.c}</td><td>${esc(v.n)}</td><td><code>${esc(u.replace(/^https?:\/\//,''))}</code><div id="qr${v.c}"></div></td><td><button class="ghost" type="button" data-cp="${esc(u)}">Copiar link</button> <button class="ghost" type="button" data-qr="${v.c}" data-url="${esc(u)}">QR Code</button> <a href="${esc(u)}" target="_top">Abrir vitrine</a></td></tr>`}).join('')+'</tbody>';
+  $('#tLinks').innerHTML='<thead><tr><th>Cód. SA3</th><th>Consultor</th><th>Link</th><th>Ações</th></tr></thead><tbody>'+VEND.map(v=>{const u=base+(base.indexOf('script.google')>=0?'?v=':'')+v.c;return `<tr><td>${esc(cod3(v.c))}</td><td>${esc(UP(v.n))}</td><td><code>${esc(u.replace(/^https?:\/\//,''))}</code><div id="qr${v.c}"></div></td><td><button class="ghost" type="button" data-cp="${esc(u)}">Copiar link</button> <button class="ghost" type="button" data-qr="${v.c}" data-url="${esc(u)}">QR Code</button> <a href="${esc(u)}" target="_top">Abrir vitrine</a></td></tr>`}).join('')+'</tbody>';
 }
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!t.closest('#painel'))return;
   if(t.dataset.per){PF.per=+t.dataset.per;painel()}
   if(t.dataset.hor){PF.hor=t.dataset.hor;painel()}
   if(t.dataset.role){PF.role=t.dataset.role;if(PF.role==='gestor')PF.vend='all';painel()}});
-['#fVend','#fFam','#fSt'].forEach(s=>$(s).addEventListener('change',e=>{PF[{fVend:'vend',fFam:'fam',fSt:'st'}[e.target.id]]=e.target.value;painel()}));
+['#fVend','#fFam','#fSt'].forEach(s=>$(s).addEventListener('change',e=>{PF[{fVend:'vend',fFam:'fam',fSt:'st'}[e.target.id]]=e.target.value;if(e.target.id==='fVend'&&PD&&PD.perfil==='gestor')PF.role=PF.vend==='all'?'gestor':'vend';painel()}));
+$('#selback').addEventListener('click',()=>{PF.role='gestor';PF.vend='all';painel()});
+$('#phint').addEventListener('click',e=>{if(e.target.closest('#phall')){PF.hor='all';painel()}});
+$('#tRank').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(!tr||!PD||PD.perfil!=='gestor')return;PF.vend=tr.dataset.c;PF.role='vend';painel();window.scrollTo({top:0,behavior:'smooth'})});
 function route(){
   const p=LOC.painel;
   $('#vitrine').style.display=p?'none':'';$('#painel').style.display=p?'block':'none';
