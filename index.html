@@ -394,8 +394,11 @@ footer b{color:#fff}
 .aerotab button.on{background:#d6a531;color:#1b1b38}
 .aero3d{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a3f78 0%,#1b1b42 60%,#12153a 100%);box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .aero3d[hidden]{display:none}
-.aero3d model-viewer{width:100%;height:min(66vw,540px);--poster-color:transparent;background:#1b1b42}
-.a3logo{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:min(46%,330px);opacity:.22;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.aero3d{background:radial-gradient(ellipse at 50% 38%,#4a4f8f 0%,#2a2c62 42%,#15173d 75%,#0f1130 100%)}
+.aero3d::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.05) 100%);border-top:1px solid rgba(255,255,255,.06);pointer-events:none}
+.aero3d model-viewer{position:relative;z-index:1;width:100%;height:min(66vw,540px);--poster-color:transparent;background:transparent}
+.a3logo{position:absolute;z-index:0;top:14%;left:50%;transform:translateX(-50%);width:min(70%,520px);opacity:.10;pointer-events:none}
+.a3hint{z-index:2}
 .aero3d .apt{position:relative;left:auto;top:auto;transform:none}
 .aero3d .apt{opacity:1}
 .a3hint{position:absolute;left:12px;bottom:10px;font:600 12px Inter,sans-serif;color:#c9cfeb;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px;pointer-events:none}
@@ -485,7 +488,7 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 <section class="aero" id="aero" hidden><div class="wrap">
   <div class="aeroh"><span class="aeroey">Novo · escolha pela aeronave</span><h2>Gire o avião e toque na peça</h2><p>Arraste para girar 360°. Hélice, motor, trem de pouso, cabine, asa, cauda ou chapas: clique no ponto dourado e o catálogo mostra o que temos para aquela parte.</p></div>
   <div class="aerogrid">
-    <div><div class="aero3d" id="aero3d"></div><p class="a3note">Modelo 3D ilustrativo. Créditos: aeronave “aerobatic_plane” (Babylon.js Assets, CC BY 4.0) · hangar “Aircraft Workshop 01” (Poly Haven, CC0).</p></div>
+    <div><div class="aero3d" id="aero3d"></div><p class="a3note">Modelo 3D ilustrativo. Créditos: aeronave “aerobatic_plane” (Babylon.js Assets, CC BY 4.0) · iluminação de hangar “Aircraft Workshop 01” (Poly Haven, CC0).</p></div>
     <ul class="aerolist" id="aeroList"></ul>
   </div>
 </div></section>
@@ -919,9 +922,10 @@ nav();grid();drawCart();route();
   const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';document.head.appendChild(sc);
   const HDR='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aircraft_workshop_01_1k.hdr';
   const logo=(document.querySelector('.logocol img')||{}).src||'';
-  $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/BabylonJS/Assets@master/meshes/aerobatic_plane.glb" alt="Aeronave em 3D dentro de um hangar, para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="3000" rotation-per-second="14deg" camera-orbit="40deg 76deg 0.42m" min-camera-orbit="auto 40deg 0.25m" max-camera-orbit="auto 92deg 0.6m" field-of-view="30deg" skybox-image="'+HDR+'" skybox-height="0.07m" environment-image="'+HDR+'" exposure="1.05" shadow-intensity="1.2" shadow-softness=".8" interaction-prompt="none">'+
+  $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/BabylonJS/Assets@master/meshes/aerobatic_plane.glb" alt="Aeronave em 3D dentro de um hangar, para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="3000" rotation-per-second="14deg" camera-orbit="40deg 78deg 0.62m" min-camera-orbit="auto 35deg 0.45m" max-camera-orbit="auto 95deg 0.85m" field-of-view="28deg" environment-image="'+HDR+'" exposure="1.15" shadow-intensity="1.4" shadow-softness=".9" interaction-prompt="none">'+
     AP.map((a,i)=>`<button type="button" class="apt" slot="hotspot-${i+1}" data-position="${a.p}" data-normal="${a.nm}" ${attrs(a,i)} aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('')+
     '</model-viewer>'+(logo?'<img class="a3logo" src="'+logo+'" alt="">':'')+'<span class="a3hint">Arraste para girar 360°</span>';
+  const mv=$('#aero3d model-viewer');mv&&mv.addEventListener('load',()=>{try{const m=mv.model.materials[0].pbrMetallicRoughness;m.setBaseColorFactor([0.93,0.94,0.96,1]);m.setMetallicFactor(0.25);m.setRoughnessFactor(0.32)}catch(e){}});
   const mark=i=>document.querySelectorAll('#aero [data-ai]').forEach(b=>b.classList.toggle('on',+b.dataset.ai===i));
   sec.addEventListener('mouseover',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
   sec.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;mark(+b.dataset.ai);
