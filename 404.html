@@ -371,6 +371,7 @@ footer b{color:#fff}
 
 .bn.hs h2{font-size:clamp(22px,2.9vw,40px)}
 .bn.hs h2 .ano{color:var(--gold)}
+#nome,#razao{text-transform:uppercase}
 .bn.hs .hsin{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 .hsmap{position:relative;margin:0;justify-self:center;width:100%;max-width:430px;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,74,.35);border-radius:18px;padding:14px 14px 10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .hsmap .hsseal{position:absolute;top:-34px;right:-40px;width:46%;max-width:none;border-radius:50%;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
@@ -741,11 +742,11 @@ $('#form').addEventListener('submit',e=>{
   $('#ferr').textContent=err;if(err)return;
   const btn=$('#form .cta');btn.disabled=true;btn.textContent='Enviando…';
   const v=vend();
-  const p={vc:v.c,nome:f('nome'),razao:f('razao'),doc:f('doc'),cep:f('cep'),endereco:f('end'),numero:f('num'),bairro:f('bai'),cidade:f('cid'),uf:f('uf').toUpperCase(),tel:f('tel'),email:f('mail'),matricula:f('anv').toUpperCase(),modelo:f('mod'),qualidade:$('#qual').value,urg:$('#urg').value,obs:f('obs'),aceite:true,ip:IP,fonte,
+  const p={vc:v.c,nome:f('nome').toLocaleUpperCase('pt-BR'),razao:f('razao').toLocaleUpperCase('pt-BR'),doc:f('doc'),cep:f('cep'),endereco:f('end'),numero:f('num'),bairro:f('bai'),cidade:f('cid'),uf:f('uf').toUpperCase(),tel:f('tel'),email:f('mail'),matricula:f('anv').toUpperCase(),modelo:f('mod'),qualidade:$('#qual').value,urg:$('#urg').value,obs:f('obs'),aceite:true,ip:IP,fonte,
     itens:cart.map(c=>({n:c.n,s:c.s||'',g:c.g,q:c.q,livre:!!c.livre}))};
   google.script.run.withSuccessHandler(r=>{
     btn.disabled=false;btn.textContent='Enviar solicitação';
-    $('#okBox').innerHTML=`<p style="margin:0;color:#c9cfeb">Solicitação recebida</p><div class="proto">${esc(r.proto)}</div><h2>Obrigado, ${esc(p.nome.split(' ')[0])}! A Cruzeiro do Sul Aviação agradece a sua confiança.</h2><p style="color:#c9cfeb;max-width:62ch">Sua solicitação já está com o seu consultor, <b style="color:#fff">${esc(r.consultor)}</b>, que retornará em breve: no máximo até o próximo dia útil, em horário comercial.</p><p style="color:#c9cfeb;max-width:62ch">Desde 1999 conectando a aviação brasileira às peças certas, seguimos inovando para estar sempre perto de você. Obrigado pela parceria!</p><p style="color:#c9cfeb;font-size:14px;margin-bottom:0"><i>Guarde o número do protocolo. Não é preciso fazer mais nada por aqui.</i></p><div class="trackwrap"><ol class="track" id="okTrack"></ol></div>`;track($('#okTrack'),3);
+    $('#okBox').innerHTML=`<p style="margin:0;color:#c9cfeb">Solicitação recebida</p><div class="proto">${esc(r.proto)}</div><h2>Obrigado, ${esc(p.nome.split(' ')[0].toLocaleLowerCase('pt-BR').replace(/^./,c=>c.toLocaleUpperCase('pt-BR')))}! A Cruzeiro do Sul Aviação agradece a sua confiança.</h2><p style="color:#c9cfeb;max-width:62ch">Sua solicitação já está com o seu consultor, <b style="color:#fff">${esc(r.consultor)}</b>, que retornará em breve: no máximo até o próximo dia útil, em horário comercial.</p><p style="color:#c9cfeb;max-width:62ch">Desde 1999 conectando a aviação brasileira às peças certas, seguimos inovando para estar sempre perto de você. Obrigado pela parceria!</p><p style="color:#c9cfeb;font-size:14px;margin-bottom:0"><i>Guarde o número do protocolo. Não é preciso fazer mais nada por aqui.</i></p><div class="trackwrap"><ol class="track" id="okTrack"></ol></div>`;track($('#okTrack'),3);
     $('#mailBox').innerHTML='';$('#mailBox').style.display='none';
     closeAll();document.querySelectorAll('#vitrine>section:not(#thanks)').forEach(s=>s.style.display='none');$('#thanks').style.display='block';window.scrollTo({top:0,behavior:'smooth'});
     cart=[];drawCart();grid();$('#form').reset();fonte='informados pela CONTRATANTE';
