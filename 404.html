@@ -394,11 +394,12 @@ footer b{color:#fff}
 .aerotab button.on{background:#d6a531;color:#1b1b38}
 .aero3d{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a3f78 0%,#1b1b42 60%,#12153a 100%);box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .aero3d[hidden]{display:none}
-.aero3d model-viewer{width:100%;height:min(62vw,470px);--poster-color:transparent;background:transparent}
+.aero3d model-viewer{width:100%;height:min(66vw,540px);--poster-color:transparent;background:#1b1b42}
+.a3logo{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:min(46%,330px);opacity:.22;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
 .aero3d .apt{position:relative;left:auto;top:auto;transform:none}
 .aero3d .apt{opacity:1}
 .a3hint{position:absolute;left:12px;bottom:10px;font:600 12px Inter,sans-serif;color:#c9cfeb;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px;pointer-events:none}
-.a3note{font-size:12px;color:#aab0d6;margin:8px 2px 0}
+.a3note{font-size:11.5px;color:#8f96c4;margin:8px 2px 0}
 .aerolist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .aerolist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:600 14px Inter,sans-serif}
 .aerolist button:hover,.aerolist button.on{border-color:#d6a531;background:rgba(214,165,49,.14)}
@@ -482,9 +483,9 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 
 <!-- AERONAVE INTERATIVA (teste só no link 900; para desfazer: apagar esta seção e o bloco "AERO" do script) -->
 <section class="aero" id="aero" hidden><div class="wrap">
-  <div class="aeroh"><span class="aeroey">Novo · escolha pela aeronave</span><h2>Toque na parte do avião e veja as peças</h2><p>Hélice, motor, trem de pouso, cabine, asa ou cauda: clique no ponto dourado e o catálogo mostra o que temos para aquela parte.</p></div>
+  <div class="aeroh"><span class="aeroey">Novo · escolha pela aeronave</span><h2>Gire o avião e toque na peça</h2><p>Arraste para girar 360°. Hélice, motor, trem de pouso, cabine, asa, cauda ou chapas: clique no ponto dourado e o catálogo mostra o que temos para aquela parte.</p></div>
   <div class="aerogrid">
-    <div><div class="aerotab" role="group" aria-label="Modo de visualização"><button type="button" data-av="foto" class="on">Foto real</button><button type="button" data-av="360">Girar 360° · demonstração</button></div><div class="aerofig" id="aeroFoto"><img src="https://cdsav.com.br/wp-content/uploads/2024/09/banner_rotaz_sept_24_home.jpg" alt="Aeronave leve com motor Rotax, vista de três-quartos" loading="lazy"><div id="aeroPts"></div></div><div class="aero3d" id="aero3d" hidden></div></div>
+    <div><div class="aero3d" id="aero3d"></div><p class="a3note">Modelo 3D ilustrativo. Créditos: aeronave “aerobatic_plane” (Babylon.js Assets, CC BY 4.0) · hangar “Aircraft Workshop 01” (Poly Haven, CC0).</p></div>
     <ul class="aerolist" id="aeroList"></ul>
   </div>
 </div></section>
@@ -898,36 +899,33 @@ function route(){
 
 nav();grid();drawCart();route();
 
-/* AERO · aeronave interativa (só para o consultor 900 enquanto em teste) */
+/* AERO · aeronave interativa em 3D (só para o consultor 900 enquanto em teste) */
 (function(){
   const sec=$('#aero');if(!sec)return;
   if(String(+(LOC.v||0))!=='900'||LOC.painel)return;
+  // posição de cada ponto no modelo 3D: x y z e a direção da superfície
   const AP=[
-    {x:8.8,y:52,n:'Hélice e motor',d:'Motores Rotax e Lycoming',fam:'mot'},
-    {x:18,y:45,n:'Peças do motor Rotax',d:'Velas, filtros, anéis e juntas',fam:'r4'},
-    {x:26,y:57,n:'Óleo e lubrificantes',d:'AeroShell e afins',fam:'lub'},
-    {x:40,y:39,n:'Cabine e elétrica',d:'Baterias Gill e Concorde',fam:'bat'},
-    {x:18,y:82,n:'Pneus e trem de pouso',d:'Goodyear Aviation',fam:'pn'},
-    {x:53,y:77,n:'Freios e trem principal',d:'Aviação geral',fam:'ger'},
-    {x:78,y:61,n:'Asa e estrutura',d:'Aviação geral',fam:'ger'},
-    {x:86,y:17,n:'Cauda e empenagem',d:'Aviação geral',fam:'ger'}];
-  $('#aeroPts').innerHTML=AP.map((a,i)=>`<button type="button" class="apt" data-ai="${i}" data-fam="${a.fam}" style="left:${a.x}%;top:${a.y}%" aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('');
-  $('#aeroList').innerHTML=AP.map((a,i)=>`<li><button type="button" data-ai="${i}" data-fam="${a.fam}"><b>${i+1}</b><span>${esc(a.n)}<small>${esc(a.d)}</small></span></button></li>`).join('');
+    {n:'Hélice e motor',d:'Motores Rotax e Lycoming',fam:'mot',p:'0 0.055 0.122',nm:'0 0 1'},
+    {n:'Peças do motor Rotax',d:'Velas, filtros, anéis e juntas',fam:'r4',p:'0.013 0.07 0.095',nm:'1 0 0'},
+    {n:'Óleo e lubrificantes',d:'AeroShell e afins',fam:'lub',p:'-0.013 0.05 0.088',nm:'-1 0 0'},
+    {n:'Cabine e elétrica',d:'Baterias Gill e Concorde',fam:'bat',p:'0 0.086 0.03',nm:'0 1 0'},
+    {n:'Pneus e trem de pouso',d:'Goodyear Aviation',fam:'pn',p:'0.034 0.008 0.057',nm:'1 0 0'},
+    {n:'Freios e rodas',d:'Aviação geral',fam:'ger',p:'-0.034 0.01 0.057',nm:'-1 0 0'},
+    {n:'Asa e estrutura',d:'Aviação geral',fam:'ger',p:'0.11 0.06 0.025',nm:'0 1 0'},
+    {n:'Cauda e empenagem',d:'Aviação geral',fam:'ger',p:'0 0.1 -0.085',nm:'1 0 0'},
+    {n:'Chapas e revestimento',d:'Sob encomenda: informe o P/N',free:'Chapa de alumínio aeronáutico (informe liga, espessura e medidas)',p:'0.012 0.062 -0.03',nm:'1 0 0'}];
+  const attrs=(a,i)=>`data-ai="${i}" ${a.fam?`data-fam="${a.fam}"`:`data-free="${esc(a.free)}"`}`;
+  $('#aeroList').innerHTML=AP.map((a,i)=>`<li><button type="button" ${attrs(a,i)}><b>${i+1}</b><span>${esc(a.n)}<small>${esc(a.d)}</small></span></button></li>`).join('');
+  const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';document.head.appendChild(sc);
+  const HDR='https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/aircraft_workshop_01_1k.hdr';
+  const logo=(document.querySelector('.logocol img')||{}).src||'';
+  $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/BabylonJS/Assets@master/meshes/aerobatic_plane.glb" alt="Aeronave em 3D dentro de um hangar, para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="3000" rotation-per-second="14deg" camera-orbit="40deg 76deg 0.42m" min-camera-orbit="auto 40deg 0.25m" max-camera-orbit="auto 92deg 0.6m" field-of-view="30deg" skybox-image="'+HDR+'" skybox-height="0.07m" environment-image="'+HDR+'" exposure="1.05" shadow-intensity="1.2" shadow-softness=".8" interaction-prompt="none">'+
+    AP.map((a,i)=>`<button type="button" class="apt" slot="hotspot-${i+1}" data-position="${a.p}" data-normal="${a.nm}" ${attrs(a,i)} aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('')+
+    '</model-viewer>'+(logo?'<img class="a3logo" src="'+logo+'" alt="">':'')+'<span class="a3hint">Arraste para girar 360°</span>';
   const mark=i=>document.querySelectorAll('#aero [data-ai]').forEach(b=>b.classList.toggle('on',+b.dataset.ai===i));
   sec.addEventListener('mouseover',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
-  sec.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
-  // 360° de demonstração: modelo 3D livre (Cesium Air, licença Apache 2.0). Será trocado pelas fotos do hangar.
-  const P3=[[-3.4,0.7,2.6,0,0,1],[3.4,1.25,1.0,0,1,0],[-3.4,1.25,0.4,0,1,0],[0,1.35,0,0,1,0],[0,-2.2,3.4,0,-1,0],[1.75,-2.05,-1,1,0,0],[9,1.45,-1.2,0,1,0],[0,5.0,-12,1,0,0]];
-  let mvOk=false;
-  const abre3d=()=>{
-    if(!mvOk){mvOk=true;const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';document.head.appendChild(sc);
-      $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/CesiumGS/cesium@main/Apps/SampleData/models/CesiumAir/Cesium_Air.glb" alt="Aeronave em 3D para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg" camera-orbit="55deg 72deg auto" field-of-view="24deg" min-field-of-view="24deg" max-field-of-view="24deg" shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none" disable-zoom>'+
-        AP.map((a,i)=>`<button type="button" class="apt" slot="hotspot-${i+1}" data-position="${P3[i].slice(0,3).join(' ')}" data-normal="${P3[i].slice(3).join(' ')}" data-ai="${i}" data-fam="${a.fam}" aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('')+
-        '</model-viewer><span class="a3hint">Arraste para girar 360°</span>';
-      $('#aero3d').insertAdjacentHTML('afterend','<p class="a3note" id="a3note" hidden>Demonstração com um modelo de avião de uso livre. Com as fotos do hangar da CDS, este espaço passa a girar a foto real da aeronave.</p>');}
-  };
-  sec.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;const v=b.dataset.av;sec.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x===b));
-    if(v==='360')abre3d();$('#aeroFoto').hidden=v==='360';$('#aero3d').hidden=v!=='360';const n=$('#a3note');if(n)n.hidden=v!=='360'});
+  sec.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;mark(+b.dataset.ai);
+    if(b.dataset.free){const d=$('#ldesc');if(d){d.value=b.dataset.free;d.dispatchEvent(new Event('input',{bubbles:true}));d.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{const p=$('#lpn');p&&p.focus()},600)}}});
   sec.hidden=false;
 })();
 if(D.teste){const b=document.createElement('div');b.textContent='MODO DE TESTE · as solicitações vão para a pasta 03 TESTES e o e-mail vai para o vendedor com cópia ao gestor';b.style.cssText='background:#d6a531;color:#2a1f00;font:700 12px Inter,sans-serif;text-align:center;padding:6px';document.body.prepend(b)}
