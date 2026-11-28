@@ -372,6 +372,29 @@ footer b{color:#fff}
 .bn.hs h2{font-size:clamp(22px,2.9vw,40px)}
 .bn.hs h2 .ano{color:var(--gold)}
 #nome,#razao{text-transform:uppercase}
+/* ===== Aeronave interativa (teste 900) ===== */
+.aero{background:linear-gradient(180deg,#12153a 0%,#1b1b42 100%);color:#fff;padding:34px 0 30px}
+.aero[hidden]{display:none}
+.aeroh{max-width:760px;margin-bottom:16px}
+.aeroey{display:inline-block;font:800 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#d6a531}
+.aeroh h2{font:800 clamp(24px,3vw,34px)/1.15 Archivo,Inter,sans-serif;margin:6px 0 6px;color:#fff}
+.aeroh p{color:#c9cfeb;margin:0;font-size:15px}
+.aerogrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.aerofig{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.aerofig img{display:block;width:100%;height:auto}
+.apt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:0;padding:0;background:#d6a531;color:#1b1b38;font:900 13px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 4px rgba(214,165,49,.35),0 3px 10px rgba(0,0,0,.5)}
+.apt::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #d6a531;animation:apulse 2.2s ease-out infinite}
+@keyframes apulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.apt span{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#1b1b38;color:#fff;font:700 12px Inter,sans-serif;white-space:nowrap;padding:5px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}
+.apt:hover span,.apt:focus-visible span,.apt.on span{opacity:1}
+.apt.on,.apt:hover{background:#fff}
+.aerolist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.aerolist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:600 14px Inter,sans-serif}
+.aerolist button:hover,.aerolist button.on{border-color:#d6a531;background:rgba(214,165,49,.14)}
+.aerolist b{flex:0 0 26px;height:26px;border-radius:50%;background:#d6a531;color:#1b1b38;display:grid;place-items:center;font-size:12px}
+.aerolist small{display:block;color:#aab0d6;font-weight:500;font-size:12px}
+@media(max-width:900px){.aerogrid{grid-template-columns:minmax(0,1fr)}.aerolist{grid-template-columns:repeat(2,minmax(0,1fr))}.apt span{display:none}}
+@media(max-width:520px){.aerolist{grid-template-columns:minmax(0,1fr)}.apt{width:26px;height:26px;font-size:12px}}
 /* painel: consultor selecionado em destaque dourado (igual ao relatório comercial) */
 #fVend.sel{border:2px solid #C9A24A;background:#fff6dc;color:#1b1b38;font-weight:800;box-shadow:0 0 0 3px rgba(201,162,74,.25)}
 .selband{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px;padding:10px 14px;background:linear-gradient(90deg,#C9A24A,#d9b766);color:#1b1b38;border-radius:12px;font-size:14px;box-shadow:0 2px 8px rgba(201,162,74,.35)}
@@ -446,6 +469,14 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 </div></section>
 <div class="ticker" aria-label="Marcas que representamos"><span class="tl">Marcas que representamos</span><div class="tview"><div class="tk" id="tk"></div></div></div>
 
+<!-- AERONAVE INTERATIVA (teste só no link 900; para desfazer: apagar esta seção e o bloco "AERO" do script) -->
+<section class="aero" id="aero" hidden><div class="wrap">
+  <div class="aeroh"><span class="aeroey">Novo · escolha pela aeronave</span><h2>Toque na parte do avião e veja as peças</h2><p>Hélice, motor, trem de pouso, cabine, asa ou cauda: clique no ponto dourado e o catálogo mostra o que temos para aquela parte.</p></div>
+  <div class="aerogrid">
+    <div class="aerofig"><img src="https://cdsav.com.br/wp-content/uploads/2024/09/banner_rotaz_sept_24_home.jpg" alt="Aeronave leve com motor Rotax, vista de três-quartos" loading="lazy"><div id="aeroPts"></div></div>
+    <ul class="aerolist" id="aeroList"></ul>
+  </div>
+</div></section>
 <section class="band"><div class="wrap">
   <h2>Encontre sua peça</h2><p class="famsub">Escolha a <b>família de produto</b> abaixo ou digite o <b>Part Number (P/N)</b> na busca. Não achou? Informe o P/N no fim do catálogo e a nossa equipe localiza para você.</p>
   <div class="fams" id="fams"></div>
@@ -855,6 +886,27 @@ function route(){
 }
 
 nav();grid();drawCart();route();
+
+/* AERO · aeronave interativa (só para o consultor 900 enquanto em teste) */
+(function(){
+  const sec=$('#aero');if(!sec)return;
+  if(String(+(LOC.v||0))!=='900'||LOC.painel)return;
+  const AP=[
+    {x:8.8,y:52,n:'Hélice e motor',d:'Motores Rotax e Lycoming',fam:'mot'},
+    {x:18,y:45,n:'Peças do motor Rotax',d:'Velas, filtros, anéis e juntas',fam:'r4'},
+    {x:26,y:57,n:'Óleo e lubrificantes',d:'AeroShell e afins',fam:'lub'},
+    {x:40,y:39,n:'Cabine e elétrica',d:'Baterias Gill e Concorde',fam:'bat'},
+    {x:18,y:82,n:'Pneus e trem de pouso',d:'Goodyear Aviation',fam:'pn'},
+    {x:53,y:77,n:'Freios e trem principal',d:'Aviação geral',fam:'ger'},
+    {x:78,y:61,n:'Asa e estrutura',d:'Aviação geral',fam:'ger'},
+    {x:86,y:17,n:'Cauda e empenagem',d:'Aviação geral',fam:'ger'}];
+  $('#aeroPts').innerHTML=AP.map((a,i)=>`<button type="button" class="apt" data-ai="${i}" data-fam="${a.fam}" style="left:${a.x}%;top:${a.y}%" aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('');
+  $('#aeroList').innerHTML=AP.map((a,i)=>`<li><button type="button" data-ai="${i}" data-fam="${a.fam}"><b>${i+1}</b><span>${esc(a.n)}<small>${esc(a.d)}</small></span></button></li>`).join('');
+  const mark=i=>document.querySelectorAll('#aero [data-ai]').forEach(b=>b.classList.toggle('on',+b.dataset.ai===i));
+  sec.addEventListener('mouseover',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
+  sec.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
+  sec.hidden=false;
+})();
 if(D.teste){const b=document.createElement('div');b.textContent='MODO DE TESTE · as solicitações vão para a pasta 03 TESTES e o e-mail vai para o vendedor com cópia ao gestor';b.style.cssText='background:#d6a531;color:#2a1f00;font:700 12px Inter,sans-serif;text-align:center;padding:6px';document.body.prepend(b)}
 if(!LOC.painel){try{const k='hgv_'+vend().c;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');google.script.run.registrarVisita(vend().c)}}catch(e){google.script.run.registrarVisita(vend().c)}}
 }
