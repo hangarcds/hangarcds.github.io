@@ -257,6 +257,34 @@ footer b{color:#fff}
 @media(max-width:900px){.slide{grid-template-columns:minmax(0,1fr);align-content:start;align-items:start}.slide .show,.slide .story{max-width:520px;width:100%;margin:0 auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ptitle{border:0;padding:0;flex-basis:100%}.puser{position:static;display:block;margin-top:4px}}
 @media(max-width:600px){.story ul{grid-template-columns:minmax(0,1fr)}.ticker .tl{display:none}.tk span{width:92px;height:60px}.tk img{max-width:78px;max-height:46px}.slide .show{max-height:300px}.hfoot .search{flex-basis:100%}.sctl{margin:0 auto}.fun{grid-template-columns:96px minmax(0,1fr) 36px}.days{height:140px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Cabeçalho do painel no padrão "Relatório Gerencial" do Grupo CDS ===== */
+#painel{background:#f1f1f1}
+.phead{background:transparent;border:0;color:#fff}
+.ptop{background:#1b1b38;color:#cfd0ea;text-align:center;font:800 10.5px Inter,sans-serif;letter-spacing:.18em;padding:7px 10px;position:relative;border:0}
+.ptop b{color:#C9A24A}
+.puser{position:absolute;right:14px;top:50%;transform:translateY(-50%);letter-spacing:.02em;font-weight:700;color:#e6e7f6;text-transform:none}
+.phero{position:relative;overflow:hidden;background:linear-gradient(100deg,#26264A 0%,#26264A 55%,#2d2d58 100%);padding:18px 24px 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-bottom:3px solid #C9A24A}
+.phero-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.phero>*:not(.phero-bg){position:relative}
+.phero-l{display:flex;align-items:center;gap:18px;flex:1 1 520px;min-width:0}
+.pbrandcol{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:0 0 auto}
+.phero-logo{height:38px;width:auto}
+.prpt{display:inline-flex;align-items:center;gap:7px;background:#C9A24A;color:#1b1b38;border-radius:6px;padding:4px 10px 4px 8px;font:900 11.5px Inter,sans-serif;letter-spacing:.12em;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.prpt svg{width:14px;height:14px;fill:#1b1b38}
+.phero-sep{width:1px;align-self:stretch;background:rgba(255,255,255,.25)}
+.phero .ptitle{flex:1;border:0;padding:0;min-width:0}
+.phero h1{color:#fff;font:900 19px Archivo,Inter,sans-serif;margin:0;line-height:1.3}
+.phero h1 span{color:#86cbdb}
+.psub{color:#b9bbd6;font-size:12px;margin-top:4px}.psub b{color:#fff}
+.pvis{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-left:auto}
+.phero .role{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);border-radius:999px;padding:3px}
+.phero .role button{min-height:32px;padding:0 16px;font:800 11.5px Inter,sans-serif;letter-spacing:.04em;color:#d4d5ec}
+.phero .role button.on{background:#fff;color:#26264A}
+.pvisnote{font-size:11px;color:#b9bbd6;text-align:right}
+#painel .kpi,#painel .kpis>div{border-top:3px solid #26264A}
+@media(max-width:1380px){.pplane{display:none}}
+@media(max-width:760px){.phero-sep{display:none}.phero-l{flex-wrap:wrap}.puser{position:static;transform:none;display:block;margin-top:4px}.pvis{align-items:flex-start;margin-left:0}}
 </style>
 <script>
 /* Hangar CDS · ponte com o motor no Google (Apps Script). A página fica fora do google.com
@@ -274,7 +302,7 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
       return function(){var a=[].slice.call(arguments);chamar(nome,a).then(function(r){ok&&ok(r)}).catch(function(e){falha&&falha(e)})};
     }});
   }
-  window.google={script:{run:runner(null,null),url:{getLocation:function(cb){var p={};new URLSearchParams(location.search).forEach(function(v,k){p[k]=v});var seg=location.pathname.split('/').filter(Boolean).pop();if(!p.v&&seg&&/^[A-Za-z0-9]{1,8}$/.test(seg)&&seg!=='hangar')p.v=seg;cb({parameter:p})}}}};
+  window.google={script:{run:runner(null,null),url:{getLocation:function(cb){var p={};new URLSearchParams(location.search).forEach(function(v,k){p[k]=v});var seg=location.pathname.split('/').filter(Boolean).pop();if(seg==='painel'){p.p='painel'}else if(!p.v&&seg&&/^[A-Za-z0-9]{1,8}$/.test(seg)&&seg!=='hangar')p.v=seg;cb({parameter:p})}}}};
 })();
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -345,13 +373,29 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 </main>
 
 <main id="painel">
-  <div class="phead"><div class="ptop">GRUPO CDS · HANGAR CDS · <b>PAINEL COMERCIAL</b><span class="puser" id="puser">Usuário: Felipe Lucena · Gestor</span></div>
-    <div class="wrap prow">
-      <div class="pbrand"><b>HANGAR CDS</b><span class="pbadge">PAINEL</span></div>
-      <div class="ptitle"><h1 id="pTitle">Solicitações da vitrine</h1><p id="pSub">fonte: planilha de pedidos do Hangar CDS (dados reais)</p></div>
-      <div class="role" role="group" aria-label="Visão"><button type="button" data-role="gestor" class="on">Gestor</button><button type="button" data-role="vend">Vendedor</button></div>
+  <div class="phead">
+  <div class="ptop">GRUPO CDS · RELATÓRIO GERENCIAL · <b>HANGAR CDS 24H</b><span class="puser" id="puser"></span></div>
+  <header class="phero">
+    <svg class="phero-bg" viewBox="0 0 1400 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="hgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b6a7a" stop-opacity=".55"/><stop offset="1" stop-color="#1E5563" stop-opacity=".15"/></linearGradient>
+      <linearGradient id="hgN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3a72" stop-opacity="0"/><stop offset="1" stop-color="#3a3a72" stop-opacity=".7"/></linearGradient></defs>
+      <polygon points="820,0 1400,0 1400,140 1010,140" fill="url(#hgN)"/><polygon points="980,0 1180,0 1040,140 840,140" fill="url(#hgT)"/>
+      <polygon points="1230,0 1400,0 1400,60" fill="#C9A24A" opacity=".18"/>
+      <path class="pplane" d="M640,114 C770,110 880,94 985,70" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="5 7"/>
+      <g class="pplane" transform="translate(1010,62) rotate(68) scale(.36)"><path d="M0,-60 C6,-60 8,-50 8,-40 L8,-10 L72,16 L72,26 L8,12 L8,38 L26,50 L26,57 L0,51 L-26,57 L-26,50 L-8,38 L-8,12 L-72,26 L-72,16 L-8,-10 L-8,-40 C-8,-50 -6,-60 0,-60 Z" fill="#fff" fill-opacity=".85"/></g>
+    </svg>
+    <div class="phero-l">
+      <div class="pbrandcol"><img class="phero-logo" alt="Cruzeiro do Sul Aviação" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAm4AAABMCAQAAAB+WvOMAAAQHklEQVR42u1d65WjOBO926fzQF8k1kRiTSRWR9LqSEaOZItI/P1AgEClBza03bN1fbZnjy2Enpd6in9uEAgEgr8PbzIEAoFAyK0GdUBZJZMkEAiE3AQCgWB3clOHlBdyEwgEf6XkJvQmEAh+kOQmSqlAIPhR3lIhOIFAIJKbEJtAIHh9clNCcAKBQIJ4W6lQiE0gEPw4ya1dZhOKEwgET5fclJCWQCD4+yQ3HGJtExIUCAQ/QnKDkJZAIPgZ5KYOuU4kN4FA8CNtbu2lhN4EAsHLS25CWgKB4EfGuakD6hESFAgET5fclJCWQCD4O8hNHZjFICQoEAhehNzULqWVhI0IBIJXyy1VG35TEhMnEAh+ilq6B7kJmQkEggfw/u0WN8V8Qy+plqpwT2LbJ/jpYzzce/udx5Uoq+I/SW4qQ1g8RXFlW8sds+g1NDSADgDQA/Dw8Mz9LXSmFgKB2GviqwiGvdpNI+Bh2e/LWNZrMndZYnmnfBvv63NtjIcrXfEax9wRIHj4TTNsoKHDnYd7e7iGVg9tVujCqqCwLtrnb67JRuPpN1wpeLrkto3c8ELkZmGiZY+w/c44o4dLlpvGKVPPKdTgmCWqpqtUdht1rHwwf1+XSoi535ZZPW3+Zeyzhy3OFTfGHU44w8BlCU7hFErH33UALujhmugJMLDoAFwnElbQuOCCr0qr3TT6fVgVHU644Jq0WWXnjxtDddcMC76B3PQGVVVlv6eGcupwelNwOE0bDovtB3S4QK+es0i22xLDNSZpd19tS89ujnv736NF2mu9ptbnMzRMRprSsIUxPuEEw4zX0L4ePpFBFRQ0DC4wsEXJbyCoM3p8JERoYHCGLtTgcUIftbqPKP0EnRBjXxnrPjPu9PBc/2wMMq2DB8GBHpFe33aymbSRXmtZtYlI9xvWcQF30zbtov/v0eMEt2pFtyq3/G24xic96qK/OYoY/nJXdsVPrrbS71xb8m2s9xnJOI1j7LJj3BXGC9m2EDwsND4AfFbIzeOMK0NEQ2s/0OEzayY4RfJaui7OSW9rM9xF/7XN/H8DDgDhEx4e543mhp0lN92oGA1lVZFYtpbbX2rrwqYb//agoPgM3412llZ6mGuzTVavVhmsr9y/wzXz3L9XGsNdfdYMteXHeCSPHh089CbJhWDh4HCGyq5JhxO+CvNgQbCwzAxrnKNW95M6O7f6qyozCloFDBMMFwrumeSmqw2lBhlvtFL4KrXF5fZ/YnSLBTwIxjSpPcOvV7bPwy92Re0mqlHvpFKXtuZ5IuCeLTe0xWStQLSRZDv0KxloHqcOPU7JXNnFGF/D4l2P8fDXbZbTKcjellVlLM64Vh4xLkh/KlnJ/dTn2TKnQ5uBXkz/O2F0z9AeI/r+kE+xTn7URFljfVShwLnc3vYIg9Ni280UMHrxBvIwxYlZbxUfNmqPDnqXZzsV/H8jteUJjGvlYxYet6rbBQVupHS/oJd4jGMZahzj8dqBGs0dI2bgcWE8mAqmMnuzenpO6FEH5bNb0KOHh4XN2gifCZPMzTw+VNldbkN5y4x13juOZt+2bXQPFet9eyBYoq2kgYFpsh/oQpBBene182LoIxksVYkIBh8bFzGtZLkjl/JnZAOyh6nudSsqwU6Kc7fKDjYL+cew4SvXSUHu71LkhzG3zAh1jdvFom9cr3NgjMerRQ9+4pPdSzWXi1uMusZncSQMLg0SlobHv1M5jT9Vuczi0vBgS+tduZve7qA100wtaopnqimlKtTZSlxzvfto+iqYhkubajtp+G/zL/WThPjxZOuPjyxxakUv4xjn1MNx0Q/ynWp8gK63Z89cadA3jgvBo2Pv3KGHYkn51WBxzYyxwakwqhqnBe1QxRJr8VWdJYs/AH5NYo7G/4J0rQuk2VYvreqlpUvpfZNXVG14niv2G1osBpWNaFNTOarehVa13kMP3RRv9XHIYu1xZPjKuPUGi9CzpQZ+2+sopMYWbS7naS7uk4kcLqsrdcHFwrVBr5QzCr3qAHzCBHssXjbr44xfAP4wXmGPPhukAxhcN4y4AWDgivqWxQW/V48VCtGMuetsUIdNoS25ej0+Z1p8b6AoteN7S9XCDUGNNZZpTk0pPPcm8uiDpC0TPfXpMNf5bNcrG8w7xkq29BXuI0eOzoZ+5U7qJvnSVyLRHgv98bgkj9Z+w7z6JAzDTYTbY4hr6wvZCc+3tw29vbI+eovPzFyrRd5Ei3zoATj8yT6ENENB8wMk334XJLPcmjTZeh0If0ab6fu3UFotD4Ga70LFqO/5LyVSYr3++sbbusjMZH/qD9oGPpjg857cNMB2T8mSGBV5loIpm6RVDm99LEaf0CfktuXhMlwfe489rlGcWz9lVGzJjPhOcnNho1soJqLPwrAkZgqPPr60DWOTk8Ecrtkaqalek1WHXXZHfOAyzMn7oYR2TylqvneN6NQi/5Ae8ka29MEyiVkz8dAhUttMba0G+L0U5G5SIdZpR3OL3GI+5kjB+gz0ux9YT5voUTGEcYqSxeKsFcOm2D3TT2qLNOaz5OY2+qVpsn5xgUQG3R1Oodnl4TIypmFdRsvkPgszkhtBTf+1Tv2Wso+HOuRK0i6l9tjoHS5MJNjopLCHmI2XkW3fLz+kfUYUkGK/0fJ49HmABB1lxM45x8P/XVhHA57kTHAL36dl1cmUyLbJbRqnqccePStj6U0WvLQVLgTapGVqokpQet8X0k2rYhpTRk2Oo+oC25vQtiqlAE2JMI/kr/YM5Y2hrv6AJ/RlIpIOv5vv0O0qz/WsT7EDVl5biuQd1UBCLTLeEY/MkqRn4YKPfpk+P6Rf0UtIb0uKGsjNsglrbmMEXOqPpYod7x530LIVDobZj6pKwh5nKNB7gRra1NWZcOrqKj2wNFtlNHrIp9ndTW49QyBj5oLfXcrQ+IxUo99Nz1wup2C/gIZuQW/5eKq+8gBREz3e2yaNbjXitElyU+hwzYyRg5sCnFSUUdHDRLY3etq50ktyoIwK6nBO/MmnDeSsccKvlR0vlbG2O9HWrRgCpO1mE8NgNaX3JgmoLRhkLc+pYn3lYJCtUho9bJaPl8ejWZZzHP4Hu2Qokk7yp9nlpRcFF+SG7ZFtDnsr5Os+c0cHUdTnLmPzSRPM6G4F1CeLXW/YYmX3D4W8Gw2Dc6SItx26eiS5xcriSA//Miqox3W1zrcGgaxL8zLWPfF5ab32+PQrmmhLNUwNTc9LVZSoaLLLqQIFlo5GxC4+RzN5NfUd4nRsPqdFKldNEefTssrSi1qkdT0zsm3uc5xazi9yN8maSyknPQ5y9jC7h0Ih4vmlDVnJJpH88jF5NFkdu5VbrCvKqTpaN4T97G1fyQFKX6yjYGmsHyPj2uPofjOZDWsa6u84QfAXW6/b/GjogHvSr1pPLY0F+Zo2P5/fSiFdvb6w9gyk9JNcMSwRlZF5XCXxx8LCTQEgwyGXtnKalykkg3Vs3F17ZNuxxDYrJA4G14mQT+Ajm+ZR6TIjOQckD0oN3bXBO2Zl+GbPnYZipBjFnCQ35kMg29uhH4a9x/gooN1WsWZH3rE5CW7hXd8qt6WPHVolbo2PvMfkttE+uNXEEGTvt7vpoI3ghkDH1rJtKiEdEFnkovO3TkyIoYbHGecmWYLCWa8IARoqk6LUhwRxxyzH8ZywKxOndJoUoevBJ9xtW5pzmIRmk5RcNCq5MY5POLN3bXDD+qZdkMnbyJGnCMueF5IPBJ5XgGEO1xolDL+bhdqEINblx2VG0i3IzW+Qr8ykNcWfNPDDN+l4cRiRCqLN/PHQTL264cCOB4888tXczvkJ6qu5YoMdo17OHxQxNipWA+n8wdfiyKNzkFXOxWOH0tqQObzHBXWmQ48zVFiUw0FJp0klTROV7FRvbZr95kOT6CGfrocL/tsx3ICYFPP41I/lGJspLnC0Vvo7z+T7zawQgsUnXPWUOIsTE3g6HlU5mOHnvAQTjmlKw7Q9rkE669DjMxz/RYujnVBRvfP5Ap4ZGw2NDyb0iqCSdLSlwmc2PUhMRreh5CRkTlW9r16zqvdcjMmb3R23xz76ZrIftSqrCmX1HeX2/vjb7Ua32+12o+jf+Jvhr0muodvt5ld9pema280m91KLum/Mv2mduOmoVPx/KWgx+rZSerwmvpfL9Cz+hVZzPI4g3W43x4ywmn7Nj3Hpav77eXT4sY7b7ZNViWScFPtt2ublTKxbZpgZTWfYFlZhHpbtHRVWtmev8OHX3JipGyU7jgqll3tjaJNq2nvqRqtrl6teb6iXxt6+72KKb0uyoUJIr28qR4fm8pnFYdLL0/LH53Orb3KQFPpJMfGJ/2549vSLePc4/r1j1Cu1CjjpXyqFfwwg7YM86hnLjA7OkLj989j207m25o78kDOQ8U7PssGZjfGaa+CCoX2QtbCIbsNi9tK5GqV3TKHcWP27PuD0kZkq54W6IDsi8aQOZyi6O/IfuDV/XUlUJiiWlDkqSjeFEKcJXhYeLhO27mbt5G2XI25av28tS7snR7VGoX9NcUvpQusA/E6mts8sRIevqCabeZFex1wbUyK/6MfP1sPJt1/D9Yyyv/hgTRq3uyqMMVaUPmZ0dPjIUlsffPXzR4dX9vyLM674VVGCTHhPgl9ZQhXs9H4Fz5pfvgJJLWegfL6xSVbTsqc5Z9A4V3scTsm5D5ZkZDcG77qKUq8TmyT3Uh+/OrHNFOtdO0Uo2OcMY7WNX8e0gzrXopKW1Fj9QLn9P+bmM0qbY3o1l/UZJWwEr2g5VgXh7zWoOm1Yiu2u8Zq2nrnMXdbX3VhlqDbGuqB25lvus0pNWoufrnE3d/OTkmgqitO2uar11GaVqjosoxDayqq+Ma0cRrQ84rpaS1kBVsEcYG/6pm86jIhf1Gur9VKmXkrqjer557bXUY9toaKcu8CzsVz6m1wJpZfvxoEq/N1jCcCy9cTSAWXupRbxgHlv8JYMRptpR+s1+Z6V+xy3URUOUkr77atHYJtstCM9OL+u+bBsNbWapla33C0+z7DUU7vhTQPxIfO1I6sc+8prV3QxqfDCnPhAIVv1VnOJWCYcejU4XtYtsdV+D5m9XL1zMpxfz+Ie5JYSUck2llJhjjaOja0XCAT45jOaNY45FIGOeuM8PWQbyz11104FktUhEPxYGCb/AMcejPB2SOW0Q/I8vfxJ9QKBoP2VNV/ffW7x27cfKUMv4RkVCATfiSe8tvod3yYkZhROOuhMLoFA8CqgZ+RAHyG50QEkKdQmEAieQG73K6ZCWgKB4KXJbS8LnJCgQCB4UcmNdiM/ITSBQPBSktu+VChEJxAIfojNbXutQm0CgeDpkhsJaQkEgr+J3I4gLCFBgUDwI21uQloCgeCHSG4kJCgQCP5OtXRfKiShNoFA8ApqKT3dwyoQCAQ7k9sRxCYEKBAI/lrJTQhOIBCI5CYQCAT7S260w/Hi95YTCAQCHHNYpZCQQCD4jwfximIqEAgOxh6v9hMIBAKR3AQCgeA78H8H993fyQnfMgAAAABJRU5ErkJggg==">
+        <div class="prpt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18.5l-2 1.5v1.5l3.5-1 3.5 1v-1.5l-2-1.5V13z"/></svg><span>HANGAR CDS 24H</span></div></div>
+      <div class="phero-sep"></div>
+      <div class="ptitle"><h1 id="pTitle">Solicitações da Vitrine · últimos 30 dias · <span>por consultor</span></h1><div class="psub" id="pSub">Carregando…</div></div>
     </div>
-  </div>
+    <div class="pvis">
+      <div class="role" role="group" aria-label="Visão"><button type="button" data-role="gestor" class="on">DIRETORIA</button><button type="button" data-role="vend">POR CONSULTOR</button></div>
+      <div class="pvisnote" id="pVisNote">Todos os consultores internos</div>
+    </div>
+  </header>
+</div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="filters">
       <div class="seg" id="fPer" role="group" aria-label="Período"><button type="button" data-per="7">7 dias</button><button type="button" data-per="30" class="on">30 dias</button><button type="button" data-per="60">60 dias</button></div>
@@ -630,10 +674,10 @@ function painel(){
   const vend=PF.role==='vend';
   if(vend&&PD.perfil==='gestor'&&PF.vend==='all')PF.vend=String(VEND[1]?VEND[1].c:'all');
   $('#fVend').value=PF.vend;$('#fVend').disabled=vend;
-  $('#puser').textContent='Usuário: '+PD.usuario+' · '+(PD.perfil==='gestor'?'Gestor':'Vendedor')+(PD.teste?' · MODO DE TESTE':'');
+  $('#puser').textContent='Usuário: '+PD.usuario+' · '+(PD.perfil==='gestor'?'Diretoria / Gestão':'Consultor')+(PD.teste?' · MODO DE TESTE':'');
   $('#roleNote').innerHTML=(PD.perfil==='vend'?'Você vê só as suas solicitações.':vend?'Simulando a visão de um vendedor: escolha o consultor no filtro.':'Visão do gestor: todos os consultores.')+(PD.planilha?' · <a href="'+esc(PD.planilha)+'" target="_blank">Abrir planilha de pedidos</a> (status e 1º contato são atualizados lá)':'');
   $('#boxLinks').style.display=vend?'none':'';
-  $('#pTitle').textContent='Solicitações da vitrine · últimos '+PF.per+' dias';
+  $('#pTitle').innerHTML='Solicitações da Vitrine · últimos '+PF.per+' dias · <span>'+(vend?'consultor':'por consultor')+'</span>';$('#pSub').innerHTML='Atualizado em <b>'+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</b> · fonte: pedidos e visitas da vitrine Hangar CDS · consultores internos do cadastro SA3';$('#pVisNote').textContent=vend?'Visão de um consultor':'Todos os consultores internos';
   document.querySelectorAll('[data-per]').forEach(b=>b.classList.toggle('on',+b.dataset.per===PF.per));
   document.querySelectorAll('[data-hor]').forEach(b=>b.classList.toggle('on',b.dataset.hor===PF.hor));
   document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('on',b.dataset.role===PF.role));
