@@ -380,6 +380,7 @@ footer b{color:#fff}
 .aeroh h2{font:800 clamp(24px,3vw,34px)/1.15 Archivo,Inter,sans-serif;margin:6px 0 6px;color:#fff}
 .aeroh p{color:#c9cfeb;margin:0;font-size:15px}
 .aerogrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.aerofig[hidden]{display:none}
 .aerofig{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .aerofig img{display:block;width:100%;height:auto}
 .apt{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:0;padding:0;background:#d6a531;color:#1b1b38;font:900 13px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 4px rgba(214,165,49,.35),0 3px 10px rgba(0,0,0,.5)}
@@ -388,6 +389,16 @@ footer b{color:#fff}
 .apt span{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:#1b1b38;color:#fff;font:700 12px Inter,sans-serif;white-space:nowrap;padding:5px 9px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}
 .apt:hover span,.apt:focus-visible span,.apt.on span{opacity:1}
 .apt.on,.apt:hover{background:#fff}
+.aerotab{display:inline-flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px;margin-bottom:10px}
+.aerotab button{border:0;background:transparent;color:#c9cfeb;border-radius:999px;padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer}
+.aerotab button.on{background:#d6a531;color:#1b1b38}
+.aero3d{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3a3f78 0%,#1b1b42 60%,#12153a 100%);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.aero3d[hidden]{display:none}
+.aero3d model-viewer{width:100%;height:min(62vw,470px);--poster-color:transparent;background:transparent}
+.aero3d .apt{position:relative;left:auto;top:auto;transform:none}
+.aero3d .apt[data-visible] {opacity:1}.aero3d .apt:not([data-visible]){opacity:.25}
+.a3hint{position:absolute;left:12px;bottom:10px;font:600 12px Inter,sans-serif;color:#c9cfeb;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px;pointer-events:none}
+.a3note{font-size:12px;color:#aab0d6;margin:8px 2px 0}
 .aerolist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .aerolist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:600 14px Inter,sans-serif}
 .aerolist button:hover,.aerolist button.on{border-color:#d6a531;background:rgba(214,165,49,.14)}
@@ -473,7 +484,7 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 <section class="aero" id="aero" hidden><div class="wrap">
   <div class="aeroh"><span class="aeroey">Novo · escolha pela aeronave</span><h2>Toque na parte do avião e veja as peças</h2><p>Hélice, motor, trem de pouso, cabine, asa ou cauda: clique no ponto dourado e o catálogo mostra o que temos para aquela parte.</p></div>
   <div class="aerogrid">
-    <div class="aerofig"><img src="https://cdsav.com.br/wp-content/uploads/2024/09/banner_rotaz_sept_24_home.jpg" alt="Aeronave leve com motor Rotax, vista de três-quartos" loading="lazy"><div id="aeroPts"></div></div>
+    <div><div class="aerotab" role="group" aria-label="Modo de visualização"><button type="button" data-av="foto" class="on">Foto real</button><button type="button" data-av="360">Girar 360° · demonstração</button></div><div class="aerofig" id="aeroFoto"><img src="https://cdsav.com.br/wp-content/uploads/2024/09/banner_rotaz_sept_24_home.jpg" alt="Aeronave leve com motor Rotax, vista de três-quartos" loading="lazy"><div id="aeroPts"></div></div><div class="aero3d" id="aero3d" hidden></div></div>
     <ul class="aerolist" id="aeroList"></ul>
   </div>
 </div></section>
@@ -905,6 +916,18 @@ nav();grid();drawCart();route();
   const mark=i=>document.querySelectorAll('#aero [data-ai]').forEach(b=>b.classList.toggle('on',+b.dataset.ai===i));
   sec.addEventListener('mouseover',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
   sec.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
+  // 360° de demonstração: modelo 3D livre (Cesium Air, licença Apache 2.0). Será trocado pelas fotos do hangar.
+  const P3=[[-3.4,0.7,2.6,0,0,1],[3.4,1.25,1.0,0,1,0],[-3.4,1.25,0.4,0,1,0],[0,1.35,0,0,1,0],[0,-2.2,3.4,0,-1,0],[1.75,-2.05,-1,1,0,0],[9,1.45,-1.2,0,1,0],[0,5.0,-12,1,0,0]];
+  let mvOk=false;
+  const abre3d=()=>{
+    if(!mvOk){mvOk=true;const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';document.head.appendChild(sc);
+      $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/CesiumGS/cesium@main/Apps/SampleData/models/CesiumAir/Cesium_Air.glb" alt="Aeronave em 3D para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg" camera-orbit="35deg 72deg auto" shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none" disable-zoom>'+
+        AP.map((a,i)=>`<button type="button" class="apt" slot="hotspot-${i+1}" data-position="${P3[i].slice(0,3).join(' ')}" data-normal="${P3[i].slice(3).join(' ')}" data-ai="${i}" data-fam="${a.fam}" aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('')+
+        '</model-viewer><span class="a3hint">Arraste para girar 360°</span>';
+      $('#aero3d').insertAdjacentHTML('afterend','<p class="a3note" id="a3note" hidden>Demonstração com um modelo de avião de uso livre. Com as fotos do hangar da CDS, este espaço passa a girar a foto real da aeronave.</p>');}
+  };
+  sec.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;const v=b.dataset.av;sec.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('on',x===b));
+    if(v==='360')abre3d();$('#aeroFoto').hidden=v==='360';$('#aero3d').hidden=v!=='360';const n=$('#a3note');if(n)n.hidden=v!=='360'});
   sec.hidden=false;
 })();
 if(D.teste){const b=document.createElement('div');b.textContent='MODO DE TESTE · as solicitações vão para a pasta 03 TESTES e o e-mail vai para o vendedor com cópia ao gestor';b.style.cssText='background:#d6a531;color:#2a1f00;font:700 12px Inter,sans-serif;text-align:center;padding:6px';document.body.prepend(b)}
