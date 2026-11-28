@@ -285,6 +285,38 @@ footer b{color:#fff}
 #painel .kpi,#painel .kpis>div{border-top:3px solid #26264A}
 @media(max-width:1380px){.pplane{display:none}}
 @media(max-width:760px){.phero-sep{display:none}.phero-l{flex-wrap:wrap}.puser{position:static;transform:none;display:block;margin-top:4px}.pvis{align-items:flex-start;margin-left:0}}
+
+/* ===== Banners oficiais do site cdsav.com.br ===== */
+.bnr{position:relative;background:#0f1230;overflow:hidden}
+.bntrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.bntrack::-webkit-scrollbar{display:none}
+.bn{flex:0 0 100%;min-width:0;scroll-snap-align:start;height:clamp(260px,34vw,460px);background-size:cover;background-position:center;position:relative;display:flex;align-items:center;justify-content:center}
+.bn::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,12,40,.72),rgba(10,12,40,.25) 70%,rgba(10,12,40,.1))}
+.bn.c::before{background:rgba(10,12,40,.45)}
+.bnin{position:relative;max-width:1180px;width:100%;padding:0 clamp(56px,8vw,110px);color:#fff}
+.bn.c .bnin{text-align:center}
+.bn.l .bnin{max-width:1180px}
+.bnlogo{max-height:58px;max-width:280px;width:auto;display:block;margin:0 0 10px}
+.bn.c .bnlogo{margin:0 auto 10px}
+.bn h2{font:800 clamp(24px,3.6vw,46px)/1.08 Archivo,Inter,sans-serif;margin:0 0 8px;text-shadow:0 2px 12px rgba(0,0,0,.45);max-width:16ch}
+.bn.c h2{margin-left:auto;margin-right:auto}
+.bn p{font-size:clamp(14px,1.4vw,18px);margin:0 0 16px;max-width:46ch;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.bn.c p{margin-left:auto;margin-right:auto}
+.bncta{border:2px solid #fff;background:rgba(22,26,60,.55);color:#fff;font:800 14px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:12px 20px;border-radius:6px;cursor:pointer;min-height:44px}
+.bncta:hover{background:#fff;color:#161a3c}
+.bnarw{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.2);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.bnarw.l{left:14px}.bnarw.r{right:14px}
+.bndots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px}
+.bndots button{width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}
+.bndots button.on{background:#fff}
+/* a faixa azul de antes vira só a barra de busca */
+#hero #slides,#hero .sctl{display:none!important}
+#hero{padding-top:22px!important;padding-bottom:22px!important;min-height:0!important}
+.toplogo{height:30px;width:auto;flex:0 0 auto}
+.topsep{width:1px;align-self:stretch;background:rgba(255,255,255,.25);margin:4px 2px}
+.famsub{color:#5b6280;margin:-6px 0 16px;font-size:15px}
+@media(max-width:700px){.toplogo{display:none}.topsep{display:none}.bnarw{display:none}.bnin{padding:0 20px}.bnlogo{max-height:40px}}
+@media(prefers-reduced-motion:reduce){.bntrack{scroll-behavior:auto}}
 </style>
 <script>
 /* Hangar CDS · ponte com o motor no Google (Apps Script). A página fica fora do google.com
@@ -309,12 +341,13 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><b>HANGAR CDS <span class="h24" title="Pedidos 24 horas, 7 dias por semana">24h</span></b><small>Cruzeiro do Sul Aviação · desde 1999</small></div>
+  <img class="toplogo" src="data:image/png;base64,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" alt="Cruzeiro do Sul Aviação"><span class="topsep"></span><div class="brand"><b>HANGAR CDS <span class="h24" title="Pedidos 24 horas, 7 dias por semana">24h</span></b><small>Cruzeiro do Sul Aviação · desde 1999</small></div>
   <div class="consultor" id="consultor"><div class="av" id="avIni">CV</div><div><span class="lbl">Seu consultor</span><b id="vNome">Central de Vendas</b></div></div>
   <button class="cartbtn" type="button" id="openCart" aria-label="Abrir solicitação"><span class="t">Solicitação</span><span class="badge" id="cnt">0</span></button>
 </div></header>
 
 <main id="vitrine">
+<section class="bnr" id="bnr" aria-label="Destaques da Cruzeiro do Sul Aviação"><div class="bntrack" id="bntrack"><div class="bn c" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2026/06/ChatGPT-Image-Jun-2-2026-10_47_34-PM-1400x768.png')" role="group" aria-roledescription="banner" aria-label="1 de 8"><div class="bnin"><h2>NOVO CATÁLOGO DE PEÇAS DIGITAL ROTAX</h2><p>Peças originais Rotax 912, 914, 915 e 916 iS, com o apoio do nosso Rotax Independent Service Centre.</p><button type="button" class="bncta" data-fam="r4">Ver peças Rotax</button></div></div><div class="bn c" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2025/07/banner-shell-home-1400x508.jpg')" role="group" aria-roledescription="banner" aria-label="2 de 8"><div class="bnin"><img class="bnlogo" src="https://cdsav.com.br/wp-content/uploads/2025/07/Shell_Historical_Winged_Pecten_2015-510x119.png" alt=""><h2>Pensou em AeroShell, pensou Cruzeiro do Sul Aviação!</h2><p>O seu distribuidor AeroShell no Brasil.</p><button type="button" class="bncta" data-fam="lub">Ver lubrificantes</button></div></div><div class="bn l" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2025/11/Gill-Home-1400x508.jpg')" role="group" aria-roledescription="banner" aria-label="3 de 8"><div class="bnin"><h2>Baterias Gill</h2><p>A Cruzeiro do Sul Aviação é Distribuidora Oficial das Baterias Gill no Brasil.</p><button type="button" class="bncta" data-fam="bat">Ver baterias</button></div></div><div class="bn l" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2024/09/banner_rotaz_sept_24_home.jpg')" role="group" aria-roledescription="banner" aria-label="4 de 8"><div class="bnin"><img class="bnlogo" src="https://cdsav.com.br/wp-content/uploads/2023/01/Rotax-Logo-png-800x152.png" alt=""><h2>UNITED BY PASSION.</h2><p>Motores Rotax novos, revisados e peças originais.</p><button type="button" class="bncta" data-fam="mot">Ver motores</button></div></div><div class="bn l" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2023/04/Banner-Rotax-Home-1400x788.jpg')" role="group" aria-roledescription="banner" aria-label="5 de 8"><div class="bnin"><img class="bnlogo" src="https://cdsav.com.br/wp-content/uploads/2023/01/Rotax-Logo-png-800x152.png" alt=""><h2>916 iS/c. O motor impossível!</h2><p>A obra-prima que marca a nova era.</p><button type="button" class="bncta" data-fam="mot">Conheça os motores</button></div></div><div class="bn l" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2023/08/3-1400x726.jpg')" role="group" aria-roledescription="banner" aria-label="6 de 8"><div class="bnin"><h2>FILIAL GOIÂNIA</h2><p>Cruzeiro do Sul Aviação • Rotax · uma das nossas 6 unidades pelo Brasil.</p><button type="button" class="bncta" data-fam="all">Ver todo o catálogo</button></div></div><div class="bn c" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2022/05/BG_SITE-1400x788.png')" role="group" aria-roledescription="banner" aria-label="7 de 8"><div class="bnin"><img class="bnlogo" src="https://cdsav.com.br/wp-content/uploads/2024/09/Prancheta-4.png" alt=""><h2>A Cruzeiro do Sul entrou para o time</h2><p>Pneus Goodyear Aviation.</p><button type="button" class="bncta" data-fam="pn">Ver pneus</button></div></div><div class="bn c" style="background-image:url('https://cdsav.com.br/wp-content/uploads/2021/04/aviacao_agricola-1400x788.jpg')" role="group" aria-roledescription="banner" aria-label="8 de 8"><div class="bnin"><h2>AVIAÇÃO AGRÍCOLA</h2><p>Peças, acessórios, motores e muito mais para o seu avião.</p><button type="button" class="bncta" data-fam="ger">Ver aviação geral</button></div></div></div><button type="button" class="bnarw l" id="bnPrev" aria-label="Banner anterior">‹</button><button type="button" class="bnarw r" id="bnNext" aria-label="Próximo banner">›</button><div class="bndots" id="bndots"><button type="button" data-bn="0" aria-label="Banner 1" class="on"></button><button type="button" data-bn="1" aria-label="Banner 2"></button><button type="button" data-bn="2" aria-label="Banner 3"></button><button type="button" data-bn="3" aria-label="Banner 4"></button><button type="button" data-bn="4" aria-label="Banner 5"></button><button type="button" data-bn="5" aria-label="Banner 6"></button><button type="button" data-bn="6" aria-label="Banner 7"></button><button type="button" data-bn="7" aria-label="Banner 8"></button></div></section>
 <section class="hero" id="hero"><div class="wrap">
   <div class="slides" id="slides" aria-roledescription="carrossel" aria-label="Destaques Cruzeiro do Sul Aviação"></div>
   <div class="hfoot">
@@ -326,7 +359,7 @@ window.HANGAR_API='https://script.google.com/macros/s/AKfycby_LXdtSzz_jWCjYzwKjY
 <div class="ticker" aria-label="Marcas que representamos"><span class="tl">Marcas que representamos</span><div class="tview"><div class="tk" id="tk"></div></div></div>
 
 <section class="band"><div class="wrap">
-  <h2>Navegue por família</h2>
+  <h2>Encontre sua peça</h2><p class="famsub">Escolha a <b>família de produto</b> abaixo ou digite o <b>Part Number (P/N)</b> na busca. Não achou? Informe o P/N no fim do catálogo e a nossa equipe localiza para você.</p>
   <div class="fams" id="fams"></div>
 </div></section>
 
@@ -732,6 +765,22 @@ const iniciar=D=>{try{boot(D);document.getElementById('boot').remove()}catch(e){
 if(BOOT){const pr=BOOT.params||{};LOC.v=pr.v||null;LOC.painel=pr.p==='painel';LOC.k=pr.k||null;iniciar(BOOT.dados)}
 else{google.script.url.getLocation(l=>{LOC.v=(l.parameter&&l.parameter.v)||null;LOC.painel=(l.parameter&&l.parameter.p)==='painel';LOC.k=(l.parameter&&l.parameter.k)||null;
   google.script.run.withSuccessHandler(iniciar).withFailureHandler(x=>{document.getElementById('boot').textContent='Não foi possível carregar o catálogo: '+(x&&x.message||x)}).getDados();});}
+</script>
+
+<script>
+(function(){
+  var tr=document.getElementById('bntrack');if(!tr)return;
+  var n=tr.children.length,i=0,t=null;
+  function go(k){i=(k+n)%n;tr.scrollTo({left:tr.clientWidth*i});mark()}
+  function mark(){var b=document.querySelectorAll('#bndots button');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',j===i)}
+  function auto(){clearInterval(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(function(){go(i+1)},6000)}
+  document.getElementById('bnPrev').onclick=function(){go(i-1);auto()};
+  document.getElementById('bnNext').onclick=function(){go(i+1);auto()};
+  document.getElementById('bndots').onclick=function(e){var b=e.target.closest('button');if(b){go(+b.dataset.bn);auto()}};
+  tr.addEventListener('scroll',function(){var k=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(k!==i){i=k;mark()}},{passive:true});
+  tr.addEventListener('pointerdown',function(){clearInterval(t)});
+  auto();
+})();
 </script>
 </body>
 </html>
