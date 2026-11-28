@@ -925,7 +925,23 @@ nav();grid();drawCart();route();
   $('#aero3d').innerHTML='<model-viewer src="https://cdn.jsdelivr.net/gh/BabylonJS/Assets@master/meshes/aerobatic_plane.glb" alt="Aeronave em 3D dentro de um hangar, para girar" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="3000" rotation-per-second="14deg" camera-orbit="40deg 78deg 0.62m" min-camera-orbit="auto 35deg 0.45m" max-camera-orbit="auto 95deg 0.85m" field-of-view="28deg" environment-image="'+HDR+'" exposure="1.15" shadow-intensity="1.4" shadow-softness=".9" interaction-prompt="none">'+
     AP.map((a,i)=>`<button type="button" class="apt" slot="hotspot-${i+1}" data-position="${a.p}" data-normal="${a.nm}" ${attrs(a,i)} aria-label="${esc(a.n)}">${i+1}<span>${esc(a.n)}</span></button>`).join('')+
     '</model-viewer>'+(logo?'<img class="a3logo" src="'+logo+'" alt="">':'')+'<span class="a3hint">Arraste para girar 360°</span>';
-  const mv=$('#aero3d model-viewer');mv&&mv.addEventListener('load',()=>{try{const m=mv.model.materials[0].pbrMetallicRoughness;m.setBaseColorFactor([0.93,0.94,0.96,1]);m.setMetallicFactor(0.25);m.setRoughnessFactor(0.32)}catch(e){}});
+  // Pintura no estilo do T-6 azul: turquesa, capô quadriculado e faixas preto e branco (desenhada no navegador, sem trocar o arquivo 3D)
+  const PINTA=`#include <color_fragment>
+vec3 P=vPO; vec3 W=vec3(0.86); vec3 K=vec3(0.012); vec3 col=vec3(0.0,0.42,0.58);
+float r=length(vec2(P.x,P.y-5.5));
+if(abs(P.x)>10.3){ col = mod(floor((abs(P.x)-10.3)/1.1),2.0)<1.0? W:K; }
+if(abs(P.x)<3.3 && P.z>-4.6 && P.z<-0.8 && P.y>2.5){ float t=P.z+P.y*0.55; col = mod(floor(t/1.0),2.0)<1.0? W:K; }
+if(P.z>7.6 && P.z<11.0 && r<3.6 && P.y>2.4){ float a=atan(P.y-5.5,P.x); float ca=floor((a+3.14159)/(6.28318/16.0)); float cz=floor((P.z-7.6)/0.85); col = mod(ca+cz,2.0)<1.0? W:K; }
+if(P.z>=11.0){ col=vec3(0.02); if(r>3.9) col=vec3(0.75,0.5,0.02); }
+if(P.y<1.8 && P.z>3.0) col=K;
+diffuseColor.rgb = col;`;
+  const mv=$('#aero3d model-viewer');mv&&mv.addEventListener('load',()=>{try{
+    const sym=Object.getOwnPropertySymbols(mv).find(x=>x.description==='scene');const sc=mv[sym];let mesh=null;
+    sc.traverse(o=>{if(o.isMesh&&o.material&&o.material.type==='MeshStandardMaterial')mesh=o});
+    if(!mesh)return;const m=mesh.material.clone();m.color.setRGB(1,1,1);m.metalness=0.15;m.roughness=0.33;
+    m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vPO;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPO = position;');sh.fragmentShader='varying vec3 vPO;\n'+sh.fragmentShader.replace('#include <color_fragment>',PINTA)};
+    m.customProgramCacheKey=()=>'cdsPinturaT6';m.needsUpdate=true;mesh.material=m;sc.queueRender&&sc.queueRender();
+  }catch(e){console.warn('pintura 3D',e)}});
   const mark=i=>document.querySelectorAll('#aero [data-ai]').forEach(b=>b.classList.toggle('on',+b.dataset.ai===i));
   sec.addEventListener('mouseover',e=>{const b=e.target.closest('[data-ai]');if(b)mark(+b.dataset.ai)});
   sec.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;mark(+b.dataset.ai);
